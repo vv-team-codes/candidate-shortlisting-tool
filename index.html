@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Candidate Shortlisting Tool — Live Check</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:#f3f5f2;--surface:#fff;--surface-alt:#edf1ec;--text:#1b2a23;--dim:#64756c;--border:#dde3dc;--accent:#0b6b4f;--accent-strong:#095a42;--on-accent:#fff;--amber-bg:#fffbeb;--amber-text:#92400e;--short-bg:#ecfdf5;--short-text:#065f46;--back-bg:#fffbeb;--back-text:#92400e;--rej-bg:#fff1f2;--rej-text:#9f1239}
+@media (prefers-color-scheme:dark){:root{--bg:#0d120f;--surface:#18211c;--surface-alt:#212c25;--text:#eef4ef;--dim:#93a79b;--border:#2a362e;--accent:#35b584;--accent-strong:#4cc79a;--on-accent:#08130d;--amber-bg:#451a03;--amber-text:#fde68a;--short-bg:#022c22;--short-text:#a7f3d0;--back-bg:#451a03;--back-text:#fde68a;--rej-bg:#4c0519;--rej-text:#fecdd3}}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Public Sans",system-ui,sans-serif;background:var(--bg);color:var(--text);padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+h1,h2,h3,.serif{font-family:"Source Serif 4",Georgia,serif}
+button,select,input:not([type="checkbox"]){min-height:2.25rem}
+button{cursor:pointer;font:inherit}
+.wrap{max-width:72rem;margin:0 auto;padding:1.5rem 1rem 5rem}
+@media(min-width:640px){.wrap{padding-left:1.5rem;padding-right:1.5rem}}
+.top{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:1rem}
+.top h1{font-size:2.25rem;line-height:1.1;margin:0}
+.top p{margin:.5rem 0 0;max-width:36rem;font-size:15px;line-height:1.6;color:var(--dim)}
+.switch{display:flex;border:1px solid var(--border);background:var(--surface);border-radius:999px;padding:4px;gap:2px}
+.switch button{border:0;background:transparent;border-radius:999px;padding:.45rem .9rem;font-weight:600;font-size:.9rem;color:var(--dim)}
+.switch button.active{background:var(--accent);color:var(--on-accent)}
+.summary{display:grid;grid-template-columns:repeat(2,1fr);gap:.75rem;margin-top:1.5rem}
+@media(min-width:640px){.summary{grid-template-columns:repeat(4,1fr)}}
+.stat{border:1px solid var(--border);background:var(--surface);border-radius:1rem;padding:.9rem 1rem}
+.stat p{margin:0;font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);display:flex;align-items:center;gap:.4rem}
+.dot{width:7px;height:7px;border-radius:50%;display:inline-block;flex:none}
+.stat strong{display:block;margin-top:.35rem;font-size:1.65rem;line-height:1;font-weight:800}
+.card{border:1px solid var(--border);background:var(--surface);border-radius:1rem;padding:1.25rem;margin-top:1rem}
+.label{display:block;font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);margin-bottom:.4rem}
+.input{width:100%;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:.75rem;padding:.55rem .75rem;font:inherit;font-size:.92rem;outline:none}
+.input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(11,107,79,.25)}
+textarea.input{resize:vertical;line-height:1.55}
+select.input{appearance:none;padding-right:2.2rem}
+.selectwrap{position:relative;display:inline-block}
+.selectwrap:after{content:"▾";position:absolute;right:.7rem;top:50%;transform:translateY(-50%);color:var(--dim);pointer-events:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;border-radius:.75rem;padding:.55rem 1rem;font-size:.9rem;font-weight:600;border:1px solid transparent;background:var(--accent);color:var(--on-accent);text-decoration:none;min-height:2.5rem}
+.btn:hover{background:var(--accent-strong)}
+.btn.ghost{background:var(--surface);color:var(--text);border-color:var(--border)}
+.btn.ghost:hover{background:var(--surface-alt)}
+.btn.small{padding:.4rem .75rem;min-height:2.25rem;font-size:.85rem;border-radius:.6rem}
+.btn.danger{background:var(--surface);color:var(--rej-text);border-color:var(--border)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.rowflex{display:flex;flex-wrap:wrap;gap:.6rem;align-items:flex-end}
+.grow{flex:1;min-width:220px}
+.rolegrid{display:grid;gap:1.5rem;margin-top:1.25rem}
+@media(min-width:1024px){.rolegrid{grid-template-columns:1.6fr 1fr}}
+.rubric{background:var(--surface-alt);border-radius:1rem;padding:1rem}
+.rubric ul{list-style:none;margin:.8rem 0 0;padding:0;display:grid;gap:.7rem}
+.bar{height:4px;background:var(--border);border-radius:999px;overflow:hidden;margin-top:.3rem}
+.bar i{display:block;height:100%;background:var(--accent)}
+.pill{display:inline-flex;align-items:center;gap:.4rem;border-radius:999px;padding:.25rem .65rem;font-size:.75rem;font-weight:700}
+.pill.Shortlist{background:var(--short-bg);color:var(--short-text)}.pill.Backup{background:var(--back-bg);color:var(--back-text)}.pill.Reject{background:var(--rej-bg);color:var(--rej-text)}
+.tag{display:inline-block;background:var(--surface-alt);border-radius:999px;padding:.25rem .65rem;font-size:.75rem;font-weight:600}
+.tags{list-style:none;display:flex;flex-wrap:wrap;gap:.4rem;margin:.6rem 0 0;padding:0}
+.cand{border:1px solid var(--border);background:var(--surface);border-radius:1rem;padding:1rem 1.1rem;display:flex;gap:1rem}
+.candlist{list-style:none;margin:1rem 0 0;padding:0;display:grid;gap:.75rem}
+.dialcol{display:flex;flex-direction:column;align-items:center;gap:.35rem;flex:none}
+.ranklabel{font-size:.68rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
+.meta{color:var(--dim);font-size:.88rem;line-height:1.5}
+.evidence{color:var(--dim);font-size:.9rem;line-height:1.6;margin-top:.6rem}
+.flags{margin-top:.6rem;background:var(--amber-bg);color:var(--amber-text);border-radius:.75rem;padding:.6rem .75rem;font-size:.88rem;line-height:1.5}
+.actions{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.9rem;align-items:center}
+.toolbar{margin-top:2rem}
+.toolbar-head{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem}
+.toolbar-head h2{margin:0;font-size:1.35rem}
+.countbadge{background:var(--surface-alt);border-radius:999px;padding:.2rem .6rem;font-size:.75rem;font-weight:700}
+.filters{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1rem;align-items:center}
+.seg{display:flex;flex-wrap:wrap;gap:2px;border:1px solid var(--border);background:var(--surface);border-radius:999px;padding:4px}
+.seg button{border:0;background:transparent;border-radius:999px;padding:.4rem .85rem;font-weight:600;font-size:.88rem;color:var(--dim)}
+.seg button.active{background:var(--accent);color:var(--on-accent)}
+.searchbox{position:relative;flex:1;min-width:200px;max-width:320px}
+.searchbox input{padding-left:2.2rem}
+.searchbox span{position:absolute;left:.7rem;top:50%;transform:translateY(-50%);color:var(--dim)}
+.empty{border:1px dashed var(--border);background:var(--surface);border-radius:1rem;padding:3rem 1.5rem;text-align:center;color:var(--dim)}
+.note{background:var(--surface-alt);border-radius:.75rem;padding:.7rem .9rem;font-size:.9rem;line-height:1.6;margin-top:1rem}
+.msg{margin-top:.8rem;border:1px solid var(--border);background:var(--surface);border-radius:.75rem;padding:.7rem .9rem;font-size:.9rem}
+footer.foot{margin-top:2.5rem;border-top:1px solid var(--border);padding-top:1rem;font-size:.82rem;color:var(--dim)}
+.handover{border:1px solid var(--border);background:var(--surface);border-radius:1.5rem;overflow:hidden;margin-top:1.5rem}
+.handover-head{background:var(--accent);color:var(--on-accent);padding:1.5rem}
+@media(min-width:640px){.handover-head{padding:2rem}}
+.handover-head .kicker{font-size:.72rem;font-weight:800;letter-spacing:.18em;text-transform:uppercase;opacity:.9;margin:0}
+.handover-head h2{font-size:1.9rem;margin:.5rem 0 0;line-height:1.15}
+.handover-head .meta2{opacity:.95;font-size:.9rem;margin-top:.5rem;display:flex;flex-wrap:wrap;gap:.4rem 1rem}
+.handover-head .desc{margin-top:1rem;max-width:48rem;font-size:.9rem;line-height:1.65;opacity:.95}
+.handover-body{padding:1.25rem}
+@media(min-width:640px){.handover-body{padding:1.25rem 2rem 1.5rem}}
+.glance{display:flex;flex-wrap:wrap;gap:1.5rem 2.5rem;border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:1rem 0;margin-top:1.5rem}
+.glance p{margin:0;font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
+.glance strong{display:block;font-size:1.5rem;margin-top:.2rem}
+.hlist{list-style:none;margin:0;padding:0}
+.hlist>li{padding:1.4rem 0;border-bottom:1px solid var(--border)}
+.hlist>li:last-child{border-bottom:0}
+.hrow{display:flex;gap:1rem}
+.ranknum{width:36px;height:36px;border-radius:50%;background:var(--surface-alt);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.9rem;flex:none}
+.strengths{list-style:none;margin:.5rem 0 0;padding:0;display:grid;gap:.4rem}
+.strengths li{display:flex;gap:.5rem;font-size:.9rem;line-height:1.55}
+.strengths li:before{content:"✓";color:var(--accent);font-weight:800;flex:none}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+@media(min-width:640px){.overlay{align-items:center;padding:1rem}}
+.sheet{background:var(--surface);color:var(--text);width:100%;max-width:32rem;max-height:92vh;overflow:auto;border-radius:1.5rem 1.5rem 0 0;padding:1.25rem}
+@media(min-width:640px){.sheet{border-radius:1.5rem;padding:1.5rem}}
+.sheet h2{margin:0;font-size:1.4rem}
+.closebtn{width:36px;height:36px;border-radius:50%;border:1px solid var(--border);background:var(--surface);font-size:1rem}
+.formgrid{display:grid;gap:1rem;margin-top:1rem}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.6rem}
+.err{color:var(--rej-text);font-size:.9rem;font-weight:600}
+.hidden{display:none!important}
+@media print{.no-print{display:none!important}body{background:#fff}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<header class="no-print"><div class="top"><div><h1>Candidate Shortlist</h1><p id="subtitle">Ranked candidates for each role, with scores and notes to help you decide who moves forward.</p></div>
+<div class="switch" role="group" aria-label="Switch view"><button id="btnInternal" class="active" aria-pressed="true">Recruiter view</button><button id="btnHandover" aria-pressed="false">Client handover</button></div></div></header>
+<div id="recruiterView">
+<section class="summary" id="summaryStrip" aria-label="Shortlist summary"></section>
+<section class="card" aria-label="Role"><div class="rowflex"><div class="grow"><label class="label" for="jdSelect">Role</label><div class="selectwrap" style="display:block"><select id="jdSelect" class="input" aria-label="Select role"></select></div></div>
+<div class="no-print" style="display:flex;flex-wrap:wrap;gap:.5rem"><button class="btn" id="newJdBtn">+ New role</button><button class="btn ghost" id="editJdBtn">Edit role</button><span id="deleteJdArea"></span></div></div><div id="jdDetail"></div></section>
+<section class="toolbar no-print"><div class="toolbar-head"><h2 class="serif">Candidates</h2><span class="countbadge" id="candCount">0</span>
+<div style="margin-left:auto;display:flex;flex-wrap:wrap;gap:.5rem"><button class="btn" id="addCandBtn">+ Add candidate</button><button class="btn ghost" id="importBtn">Import CSV</button><input type="file" id="csvFile" accept=".csv,text/csv" class="hidden" aria-label="CSV file input"><button class="btn ghost" id="templateBtn">Template</button><button class="btn ghost" id="exportBtn">Export CSV</button></div></div>
+<div id="importMsg"></div><div class="filters"><div class="seg" id="filterSeg" role="group" aria-label="Filter candidates by status"></div><div class="searchbox"><span>⌕</span><input id="searchInput" class="input" placeholder="Search name, company, module…" aria-label="Search candidates"></div></div></section>
+<section aria-label="Candidate list"><ol class="candlist" id="candList"></ol><div id="candEmpty"></div></section>
+<footer class="foot">Scores are a guide for your review — please open each profile and confirm the details before reaching out.</footer>
+</div>
+<div id="handoverView" class="hidden"></div>
+</main>
+<div id="modalRoot"></div>
+<script>
+"use strict";
+function scoreCandidate(jd,c){
+ var text=(c.profileText+" "+c.modules+" "+c.title).toLowerCase();
+ var flags=[],evidence=[];
+ var hasCTMS=/ctms/.test(text),hasETMF=/etmf|e-tmf/.test(text),hasSSU=/\bssu\b|site startup|study startup/.test(text);
+ var moduleCount=[hasCTMS,hasETMF,hasSSU].filter(Boolean).length;
+ var moduleNames=[hasCTMS?"CTMS":null,hasETMF?"eTMF":null,hasSSU?"SSU":null].filter(Boolean);
+ var configRatio=0;
+ var configSignals=["configuration","configuring","hands-on","hands on","workflows","lifecycles","security","data model","tmf reference model","vault clinical"];
+ var configHits=configSignals.filter(function(s){return text.indexOf(s)>=0;});
+ var hasFullConfig=text.indexOf("configuration")>=0||text.indexOf("configuring")>=0;
+ var hasWL=text.indexOf("workflows")>=0&&text.indexOf("lifecycles")>=0;
+ var hasAdmin=/certified|certification|vault admin|system administration|release management|deployment|integration/.test(text);
+ if(hasFullConfig)configRatio=hasWL?(hasAdmin?1:0.875):0.7;
+ else if(text.indexOf("config")>=0)configRatio=hasWL?0.7:0.6;
+ if(/end[- ]user|support only|user training/.test(text)&&text.indexOf("configuration")<0){configRatio=Math.min(configRatio,0.25);flags.push("Appears end-user / support only — no clear hands-on configuration evidence");}
+ if(/safety vault/.test(text)&&!/clinical/.test(text))flags.push("Experience appears in Safety Vault, not Clinical Vault");
+ var scoreConfig=Math.round(jd.rubricConfig*configRatio);
+ if(configHits.length)evidence.push("Configuration evidence: "+configHits.slice(0,5).join(", "));
+ var scoreModules=0;
+ if(moduleCount>=2)scoreModules=jd.rubricModules;
+ else if(moduleCount===1){scoreModules=Math.round(jd.rubricModules*0.4);flags.push("Only 1 module ("+(moduleNames[0]||"")+") — JD requires at least 2 of CTMS / eTMF / SSU");}
+ else flags.push("No CTMS / eTMF / SSU module evidence found");
+ if(moduleNames.length)evidence.push("Modules: "+moduleNames.join(", ")+" ("+moduleCount+" of 3)");
+ var scoreExperience=0;
+ if(c.years>=jd.expMin&&c.years<=jd.expMax){scoreExperience=jd.rubricExperience;evidence.push("Experience "+c.years+" yrs is inside the "+jd.expMin+"–"+jd.expMax+" yr band");}
+ else if(c.years>jd.expMax){var over=c.years-jd.expMax;scoreExperience=over<=1?Math.round(jd.rubricExperience*0.55):Math.round(jd.rubricExperience*0.3);flags.push("Above experience band: "+c.years+" yrs vs "+jd.expMin+"–"+jd.expMax+" yrs — needs a band exception");}
+ else if(c.years>0){scoreExperience=Math.round(jd.rubricExperience*0.4);flags.push("Below experience band: "+c.years+" yrs vs "+jd.expMin+"–"+jd.expMax+" yrs");}
+ var hasLoader=/vault loader/.test(text),hasVQL=/\bvql\b/.test(text),hasGxP=/gxp/.test(text),hasPart11=/21 cfr part 11|part 11/.test(text);
+ var techHits=[hasLoader?"Vault Loader":null,hasVQL?"VQL":null,hasGxP?"GxP":null,hasPart11?"21 CFR Part 11":null].filter(Boolean);
+ var scoreTechnical=Math.round(jd.rubricTechnical*0.5*((hasLoader||hasVQL?1:0)+(hasGxP||hasPart11?1:0)));
+ if(techHits.length)evidence.push("Technical / compliance: "+techHits.join(", "));else flags.push("No Vault Loader / VQL / GxP evidence found");
+ var jdLoc=jd.location.trim().toLowerCase(),candLoc=(c.location||"").trim().toLowerCase(),scoreLocation=0;
+ if(jdLoc&&candLoc&&(candLoc.indexOf(jdLoc)>=0||jdLoc.indexOf(candLoc)>=0)){scoreLocation=jd.rubricLocation;evidence.push("Location matches: "+c.location);}
+ else if(jdLoc)flags.push("Location mismatch: "+(c.location||"not stated")+" vs "+jd.location);
+ var total=scoreConfig+scoreModules+scoreExperience+scoreTechnical+scoreLocation;
+ var status=(total>=82&&flags.length===0)?"Shortlist":(total>=55?"Backup":"Reject");
+ return{scoreConfig:scoreConfig,scoreModules:scoreModules,scoreExperience:scoreExperience,scoreTechnical:scoreTechnical,scoreLocation:scoreLocation,totalScore:total,evidence:evidence.join(" • "),flags:flags.join(" | "),status:status};
+}
+var nextJdId=1,nextCandId=1,jds=[],candidates=[];
+function addJd(d){var j=Object.assign({id:nextJdId++},d);jds.push(j);return j;}
+function addCand(jd,input){var s=scoreCandidate(jd,input);var c=Object.assign({id:nextCandId++,jdId:jd.id},input,s);candidates.push(c);return c;}
+var veeva=addJd({title:"Veeva Clinical Vault Configuration Specialist",location:"Chennai",expMin:3,expMax:6,description:"Veeva Clinical Vault Configuration Specialist, 3-6 years, Chennai. Must-have: hands-on Veeva Vault Clinical Configuration with any two of CTMS, eTMF, SSU. Vault Clinical Data Model, workflows, lifecycles, security, TMF Reference Model, Vault Loader/VQL, GxP, 21 CFR Part 11, ICH GCP E6(R2).",mustHave:"Hands-on Veeva Vault Clinical Configuration; any two of CTMS, eTMF, SSU; Vault Clinical Data Model, workflows, lifecycles, security; TMF Reference Model; Vault Loader / VQL; GxP, 21 CFR Part 11, ICH GCP E6(R2)",rubricConfig:40,rubricModules:25,rubricExperience:15,rubricTechnical:10,rubricLocation:10});
+addCand(veeva,{name:"Lokeshkumar R",company:"Accenture",title:"Veeva Vault Configuration Specialist",location:"Chennai",years:5.1,linkedinUrl:"https://www.linkedin.com/in/lokeshkumar-r-6941ab2a1/",profileText:"Hands-on Veeva Vault Clinical Configuration across CTMS, eTMF and SSU. Vault Clinical Data Model, workflows, lifecycles and security configuration. Vault Loader and VQL. TMF Reference Model.",modules:"CTMS, eTMF, SSU"});
+addCand(veeva,{name:"Ramu Palaniappan Chockalingam",company:"AstraZeneca",title:"Veeva Vault Specialist",location:"Chennai",years:6.58,linkedinUrl:"https://www.linkedin.com/in/ramu-palaniappan-chockalingam-03420014b/",profileText:"Veeva Vault Clinical Configuration across CTMS, eTMF and SSU. GxP validated configuration, VQL, workflows and lifecycles.",modules:"CTMS, eTMF, SSU"});
+addCand(veeva,{name:"Pavithra Velayutham",company:"Pfizer",title:"Veeva Vault eTMF Specialist",location:"Chennai",years:4,linkedinUrl:"https://www.linkedin.com/in/pavithra-velayutham-21477a13b/",profileText:"Veeva Vault eTMF configuration and support. Vault Loader and VQL. TMF Reference Model.",modules:"eTMF"});
+var example=addJd({title:"Example: Clinical Systems Analyst",location:"Chennai",expMin:2,expMax:5,description:"Sample job description showing the full flow: paste a role, add candidates, and see them scored and ranked. We are looking for a Clinical Systems Analyst to configure and support our clinical trial systems day to day — hands-on configuration in CTMS and eTMF, workflow and lifecycle changes, user access and security setup, bulk data loads with Vault Loader, and reporting with VQL, all within a GxP, 21 CFR Part 11 environment.",mustHave:"Hands-on configuration of clinical systems; any two of CTMS, eTMF, SSU; workflows and lifecycles; Vault Loader or VQL; GxP / 21 CFR Part 11 awareness",rubricConfig:40,rubricModules:25,rubricExperience:15,rubricTechnical:10,rubricLocation:10});
+addCand(example,{name:"Divya Raman",company:"Apex Clinical Research",title:"Clinical Systems Analyst",location:"Chennai",years:4,linkedinUrl:"",profileText:"Hands-on configuration of clinical systems including CTMS and eTMF. Configuration of workflows and lifecycles, security setup and data model changes. Vault Loader and VQL reporting. Works in a GxP environment with 21 CFR Part 11 compliance.",modules:"CTMS, eTMF"});
+addCand(example,{name:"Karthik Subramaniam",company:"Northgate Pharma",title:"Systems Support Analyst",location:"Chennai",years:6,linkedinUrl:"",profileText:"Configuration support for eTMF and SSU, including configuration changes to document workflows and user access setup. Uses Vault Loader for bulk document uploads and metadata fixes.",modules:"eTMF, SSU"});
+addCand(example,{name:"Meera Joshi",company:"Helix Bio",title:"Clinical Support Associate",location:"Bengaluru",years:2,linkedinUrl:"",profileText:"End-user support and user training for clinical systems. Helps trial sites with eTMF document uploads and raises access tickets. No hands-on system changes.",modules:"eTMF"});
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(ch){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch];});}
+function moduleList(m){return(m||"").split(/[,;]/).map(function(x){return x.trim();}).filter(Boolean);}
+function statusLabel(s){return s==="Reject"?"Not a fit":s;}
+function dialColor(s){return s==="Shortlist"?"var(--accent)":s==="Backup"?"#d97706":"#dc2626";}
+function scoreDial(score,status){var filled=(Math.max(0,Math.min(100,score))/100)*194.8;return '<div style="position:relative;width:72px;height:72px" role="img" aria-label="Score '+score+' out of 100"><svg viewBox="0 0 72 72" style="width:100%;height:100%;transform:rotate(-90deg)"><circle cx="36" cy="36" r="31" fill="none" stroke="var(--border)" stroke-width="5"/><circle cx="36" cy="36" r="31" fill="none" stroke="'+dialColor(status)+'" stroke-width="5" stroke-linecap="round" stroke-dasharray="'+filled+' 194.8"/></svg><div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center"><span style="font-size:22px;font-weight:800;line-height:1">'+score+'</span><span style="font-size:9px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);margin-top:2px">of 100</span></div></div>';}
+function strengthsFor(c){var out=[];if(c.evidence){c.evidence.split("•").map(function(p){return p.trim();}).filter(Boolean).forEach(function(p){if(p.indexOf("Configuration evidence:")===0)out.push("Hands-on configuration — "+p.replace("Configuration evidence:","").trim());else if(p.indexOf("Modules:")===0)out.push(p.replace("Modules:","Modules covered —").trim());else if(p.indexOf("Technical / compliance:")===0)out.push("Technical strengths — "+p.replace("Technical / compliance:","").trim());else if(p.indexOf("Experience")===0)out.push(p);else if(p.indexOf("Location matches:")===0)out.push("Based in "+p.replace("Location matches:","").trim());else out.push(p);});}if(!out.length&&c.modules)out.push("Modules covered — "+c.modules);if(!out.length&&c.profileText)out.push(c.profileText.slice(0,200));return out.slice(0,4);}
+function parseCSV(text){var rows=[],row=[],cur="",inQ=false,i,ch;for(i=0;i<text.length;i++){ch=text[i];if(inQ){if(ch==='"'){if(text[i+1]==='"'){cur+='"';i++;}else inQ=false;}else cur+=ch;}else if(ch==='"')inQ=true;else if(ch===","){row.push(cur);cur="";}else if(ch==="\n"){row.push(cur);rows.push(row);row=[];cur="";}else if(ch!=="\r")cur+=ch;}if(cur||row.length){row.push(cur);rows.push(row);}var header=(rows[0]||[]).map(function(h){return h.trim().toLowerCase().replace(/\s+/g,"_");});return rows.slice(1).filter(function(r){return r.some(function(c){return c.trim();});}).map(function(r){var o={};header.forEach(function(h,idx){o[h]=(r[idx]||"").trim();});return o;});}
+function csvEsc(v){var s=String(v==null?"":v);return/[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}
+function download(name,text){var url=URL.createObjectURL(new Blob([text],{type:"text/csv"}));var a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url);},500);}
+var CSV_TEMPLATE='name,company,title,location,years,modules,profile_text,linkedin_url\nJane Doe,Acme,Specialist,Chennai,4.5,"CTMS, eTMF","Hands-on configuration...",https://www.linkedin.com/in/example/';
+var activeJdId=veeva.id,filter="All",search="",view="internal",confirmJdDelete=false,confirmCandDelete=null;
+function activeJd(){return jds.find(function(j){return j.id===activeJdId;})||null;}
+function jdCands(){return candidates.filter(function(c){return c.jdId===activeJdId;}).slice().sort(function(a,b){return b.totalScore-a.totalScore||a.name.localeCompare(b.name);});}
+function counts(list){return{Shortlist:list.filter(function(c){return c.status==="Shortlist";}).length,Backup:list.filter(function(c){return c.status==="Backup";}).length,Reject:list.filter(function(c){return c.status==="Reject";}).length};}
+function render(){
+ document.getElementById("btnInternal").className=view==="internal"?"active":"";
+ document.getElementById("btnHandover").className=view==="handover"?"active":"";
+ document.getElementById("btnInternal").setAttribute("aria-pressed",view==="internal");
+ document.getElementById("btnHandover").setAttribute("aria-pressed",view==="handover");
+ document.getElementById("subtitle").textContent=view==="handover"?"Client presentation view — a clean, score-wise shortlist ready to share.":"Ranked candidates for each role, with scores and notes to help you decide who moves forward.";
+ document.getElementById("recruiterView").className=view==="internal"?"":"hidden";
+ document.getElementById("handoverView").className=view==="handover"?"":"hidden";
+ if(view==="handover")renderHandover();else renderRecruiter();
+}
+function renderRecruiter(){
+ var jd=activeJd(),all=jdCands(),ct=counts(all);
+ var sel=document.getElementById("jdSelect");
+ sel.innerHTML=jds.map(function(j){return '<option value="'+j.id+'"'+(j.id===activeJdId?" selected":"")+">"+esc(j.title)+" — "+esc(j.location)+"</option>";}).join("")||'<option value="">No roles yet</option>';
+ document.getElementById("summaryStrip").innerHTML=jd?[{label:"Candidates",value:all.length,color:"var(--dim)"},{label:"Shortlisted",value:ct.Shortlist,color:"#10b981"},{label:"Backup",value:ct.Backup,color:"#f59e0b"},{label:"Not a fit",value:ct.Reject,color:"#f43f5e"}].map(function(s){return '<div class="stat"><p><span class="dot" style="background:'+s.color+'"></span>'+s.label+'</p><strong>'+s.value+"</strong></div>";}).join(""):"";
+ document.getElementById("deleteJdArea").innerHTML=jd?(confirmJdDelete?'<span style="display:inline-flex;flex-wrap:wrap;gap:.4rem;align-items:center;background:var(--rej-bg);color:var(--rej-text);border-radius:.75rem;padding:.4rem .6rem;font-size:.85rem">Delete this role and its candidates? <button class="btn small" style="background:#dc2626;color:#fff" id="confirmDelJd">Yes, delete</button> <button class="btn small ghost" id="cancelDelJd">Cancel</button></span>':'<button class="btn ghost danger" id="delJdBtn">Delete</button>'):"";
+ var db=document.getElementById("delJdBtn");if(db)db.onclick=function(){confirmJdDelete=true;render();};
+ var cd=document.getElementById("confirmDelJd");if(cd)cd.onclick=function(){candidates=candidates.filter(function(c){return c.jdId!==activeJdId;});jds=jds.filter(function(j){return j.id!==activeJdId;});activeJdId=jds.length?jds[0].id:null;confirmJdDelete=false;render();};
+ var xd=document.getElementById("cancelDelJd");if(xd)xd.onclick=function(){confirmJdDelete=false;render();};
+ document.getElementById("editJdBtn").style.display=jd?"":"none";
+ var detail=document.getElementById("jdDetail");
+ if(!jd){detail.innerHTML="";}
+ else{
+  var isEx=jd.title.indexOf("Example:")===0;
+  var rubric=[["Configuration",jd.rubricConfig],["Modules",jd.rubricModules],["Experience",jd.rubricExperience],["Technical & compliance",jd.rubricTechnical],["Location",jd.rubricLocation]];
+  detail.innerHTML='<div class="rolegrid"><div><div style="display:flex;flex-wrap:wrap;gap:.6rem;align-items:center"><h2 class="serif" style="margin:0;font-size:1.4rem">'+esc(jd.title)+"</h2>"+(isEx?'<span class="pill" style="background:var(--accent);color:var(--on-accent)">Example</span>':"")+"</div>"
+  +'<p class="meta" style="margin-top:.4rem">'+esc(jd.location)+" · "+jd.expMin+"–"+jd.expMax+" years experience</p>"
+  +(jd.description?'<p style="font-size:.92rem;line-height:1.65;white-space:pre-wrap;margin:.8rem 0 0">'+esc(jd.description)+"</p>":"")
+  +(jd.mustHave?'<div style="margin-top:1rem"><p class="label">Must have</p><p style="font-size:.92rem;line-height:1.65;margin:0">'+esc(jd.mustHave)+"</p></div>":"")
+  +'</div><div class="rubric"><p class="label" style="margin:0">How the score is weighted</p><ul>'
+  +rubric.map(function(r){return '<li><div style="display:flex;justify-content:space-between;font-size:.85rem"><span>'+r[0]+"</span><strong>"+r[1]+'</strong></div><div class="bar"><i style="width:'+r[1]+'%"></i></div></li>';}).join("")
+  +'</ul><p style="font-size:.78rem;color:var(--dim);margin:.7rem 0 0">Total 100 points</p></div></div>'
+  +(isEx?'<p class="note">This is a worked example so you can try the full flow. Add a candidate below or import a CSV and they are scored and ranked against this role straight away — then use <strong>New role</strong> to paste your own job description.</p>':"");
+ }
+ document.getElementById("candCount").textContent=all.length;
+ var seg=document.getElementById("filterSeg");
+ seg.innerHTML=["All","Shortlist","Backup","Reject"].map(function(f){var n=f==="All"?all.length:ct[f];return '<button data-filter="'+f+'" class="'+(filter===f?"active":"")+'" aria-pressed="'+(filter===f)+'">'+(f==="Reject"?"Not a fit":f)+' <span style="opacity:.75">'+n+"</span></button>";}).join("");
+ seg.querySelectorAll("button").forEach(function(b){b.onclick=function(){filter=b.getAttribute("data-filter");render();};});
+ var shown=all.filter(function(c){return(filter==="All"||c.status===filter)&&(!search||(c.name+" "+c.company+" "+c.modules).toLowerCase().indexOf(search.toLowerCase())>=0);});
+ var list=document.getElementById("candList"),empty=document.getElementById("candEmpty");
+ if(!jd){list.innerHTML="";empty.innerHTML='<div class="empty">Add your first role above to start building a shortlist.</div>';return;}
+ if(!shown.length){list.innerHTML="";empty.innerHTML='<div class="empty"><p style="font-weight:700;color:var(--text);margin:0">No candidates here yet</p><p style="margin:.4rem auto 0;max-width:24rem;font-size:.9rem">Add a candidate by hand, or import a CSV file from your candidate list.</p></div>';return;}
+ empty.innerHTML="";
+ list.innerHTML=shown.map(function(c,i){
+  var delHtml=confirmCandDelete===c.id?'<span style="display:inline-flex;gap:.4rem"><button class="btn small" style="background:#dc2626;color:#fff" data-act="confirmdel" data-id="'+c.id+'">Confirm remove</button><button class="btn small ghost" data-act="canceldelete" data-id="'+c.id+'">Cancel</button></span>':'<button class="btn small ghost danger" data-act="remove" data-id="'+c.id+'">Remove</button>';
+  return '<li><article class="cand"><div class="dialcol">'+scoreDial(c.totalScore,c.status)+'<span class="ranklabel">Rank '+(i+1)+"</span></div>"
+  +'<div style="min-width:0;flex:1"><div style="display:flex;flex-wrap:wrap;gap:.5rem;align-items:center"><h3 class="serif" style="margin:0;font-size:1.25rem">'+esc(c.name)+'</h3><span class="pill '+c.status+'"><span class="dot" style="background:currentColor"></span>'+statusLabel(c.status)+"</span></div>"
+  +'<p class="meta" style="margin:.25rem 0 0">'+esc([c.title,c.company].filter(Boolean).join(" · "))+"</p>"
+  +'<p class="meta" style="margin:.1rem 0 0">'+esc(c.location||"Location not stated")+" · "+c.years+" years experience</p>"
+  +(moduleList(c.modules).length?'<ul class="tags">'+moduleList(c.modules).map(function(m){return '<li class="tag">'+esc(m)+"</li>";}).join("")+"</ul>":"")
+  +(c.evidence?'<p class="evidence">'+esc(c.evidence)+"</p>":"")
+  +(c.flags?'<p class="flags">⚠ '+esc(c.flags)+"</p>":"")
+  +'<div class="actions no-print"><button class="btn small" data-act="breakdown" data-id="'+c.id+'">View breakdown</button>'
+  +(c.linkedinUrl?'<a class="btn small ghost" href="'+esc(c.linkedinUrl)+'" target="_blank" rel="noreferrer">LinkedIn ↗</a>':"")
+  +'<span class="selectwrap"><select class="input" style="width:auto" data-act="status" data-id="'+c.id+'" aria-label="Set status"><option value="Shortlist"'+(c.status==="Shortlist"?" selected":"")+'>Shortlist</option><option value="Backup"'+(c.status==="Backup"?" selected":"")+'>Backup</option><option value="Reject"'+(c.status==="Reject"?" selected":"")+">Not a fit</option></select></span>"
+  +'<button class="btn small ghost" data-act="edit" data-id="'+c.id+'">Edit</button>'+delHtml+"</div></div></article></li>";
+ }).join("");
+ list.querySelectorAll("[data-act]").forEach(function(el){
+  var id=Number(el.getAttribute("data-id")),act=el.getAttribute("data-act");
+  var cand=candidates.find(function(x){return x.id===id;});
+  if(el.tagName==="SELECT"){el.onchange=function(){if(cand)cand.status=el.value;render();};return;}
+  el.onclick=function(){
+   if(act==="breakdown")showBreakdown(cand);
+   else if(act==="edit")showCandForm(cand);
+   else if(act==="remove"){confirmCandDelete=id;render();}
+   else if(act==="canceldelete"){confirmCandDelete=null;render();}
+   else if(act==="confirmdel"){candidates=candidates.filter(function(x){return x.id!==id;});confirmCandDelete=null;render();}
+  };
+ });
+}
+function renderHandover(){
+ var jd=activeJd(),all=jdCands();
+ var presented=all.filter(function(c){return c.status==="Shortlist"||c.status==="Backup";});
+ var ct=counts(all);
+ var today=new Date().toLocaleDateString("en-IN",{day:"numeric",month:"long",year:"numeric"});
+ var hv=document.getElementById("handoverView");
+ var html='<section class="handover" aria-label="Client handover shortlist"><div class="handover-head"><p class="kicker">Candidate Shortlist</p><h2 class="serif">'+esc(jd?jd.title.replace(/^Example:\s*/i,""):"Role shortlist")+"</h2>";
+ if(jd)html+='<p class="meta2"><span>'+esc(jd.location)+"</span><span>"+jd.expMin+"–"+jd.expMax+" years experience</span><span>"+today+"</span></p>"+(jd.description?'<p class="desc">'+esc(jd.description)+"</p>":"");
+ html+='</div><div class="handover-body"><div class="no-print rowflex"><div class="grow" style="max-width:24rem"><label class="label" for="handoverSelect">Viewing shortlist for</label><div class="selectwrap" style="display:block"><select id="handoverSelect" class="input">'+jds.map(function(j){return '<option value="'+j.id+'"'+(j.id===activeJdId?" selected":"")+">"+esc(j.title)+" — "+esc(j.location)+"</option>";}).join("")+'</select></div></div><button class="btn ghost" id="backBtn">← Back to recruiter view</button></div>';
+ if(jd){
+  html+='<div class="glance"><div><p>Candidates presented</p><strong>'+presented.length+'</strong></div><div><p>Shortlisted</p><strong>'+ct.Shortlist+'</strong></div><div><p>Backup</p><strong>'+ct.Backup+'</strong></div><div><p>Highest score</p><strong>'+(presented.length?Math.max.apply(null,presented.map(function(c){return c.totalScore;})):"—")+"</strong></div></div>";
+  if(!presented.length)html+='<p style="padding:2.5rem 0;text-align:center;color:var(--dim);font-size:.9rem">No candidates to present for this role yet.</p>';
+  html+='<ol class="hlist">'+presented.map(function(c,i){
+   return '<li><article><div class="hrow"><div style="display:flex;flex-direction:column;align-items:center;gap:.5rem;flex:none"><span class="ranknum">'+(i+1)+"</span>"+scoreDial(c.totalScore,c.status)+'</div><div style="min-width:0;flex:1"><div style="display:flex;flex-wrap:wrap;gap:.5rem;align-items:center"><h3 class="serif" style="margin:0;font-size:1.35rem">'+esc(c.name)+'</h3><span class="pill '+c.status+'">'+statusLabel(c.status)+'</span><span style="font-size:.88rem;font-weight:600;color:var(--dim)">Score '+c.totalScore+" / 100</span></div>"
+   +'<p style="margin:.3rem 0 0;font-weight:500">'+esc([c.title,c.company].filter(Boolean).join(" · "))+"</p>"
+   +'<p class="meta" style="margin:.15rem 0 0">'+esc(c.location||"Location not stated")+" · "+c.years+" years experience</p>"
+   +(moduleList(c.modules).length?'<ul class="tags">'+moduleList(c.modules).map(function(m){return '<li class="tag">'+esc(m)+"</li>";}).join("")+"</ul>":"")
+   +(strengthsFor(c).length?'<div style="margin-top:.8rem"><p class="label">Key strengths</p><ul class="strengths">'+strengthsFor(c).map(function(s){return "<li>"+esc(s)+"</li>";}).join("")+"</ul></div>":"")
+   +(c.linkedinUrl?'<a class="btn" style="margin-top:1rem" href="'+esc(c.linkedinUrl)+'" target="_blank" rel="noreferrer">View full profile ↗</a>':"")
+   +"</div></div></article></li>";
+  }).join("")+"</ol>";
+  html+='<footer style="margin-top:1.5rem;border-top:1px solid var(--border);padding-top:1rem"><p style="font-size:.88rem;line-height:1.6;color:var(--dim);margin:0">Candidates are ranked by overall fit for this role. We recommend a conversation with the shortlisted candidates to confirm availability and next steps.</p></footer>';
+ }else html+='<p style="padding:2.5rem 0;text-align:center;color:var(--dim)">No role selected yet.</p>';
+ html+="</div></section>";
+ hv.innerHTML=html;
+ var hs=document.getElementById("handoverSelect");if(hs)hs.onchange=function(){activeJdId=Number(hs.value);render();};
+ var bb=document.getElementById("backBtn");if(bb)bb.onclick=function(){view="internal";render();};
+}
+function closeModal(){document.getElementById("modalRoot").innerHTML="";}
+function scoreBar(label,value,max){var pct=max>0?Math.min(100,value/max*100):0;return '<div style="margin-top:.9rem"><div style="display:flex;justify-content:space-between;font-size:.9rem"><span style="color:var(--dim)">'+label+'</span><span><strong>'+value+'</strong><span style="color:var(--dim)"> / '+max+'</span></span></div><div class="bar" style="height:6px"><i style="width:'+pct+'%"></i></div></div>';}
+function showBreakdown(c){
+ if(!c)return;var jd=activeJd();if(!jd)return;
+ document.getElementById("modalRoot").innerHTML='<div class="overlay" role="dialog" aria-modal="true"><div class="sheet"><div style="display:flex;justify-content:space-between;gap:.8rem"><div><h2 class="serif">'+esc(c.name)+'</h2><p class="meta" style="margin:.3rem 0 0">'+esc([c.title,c.company].filter(Boolean).join(" · "))+'</p><p class="meta">'+esc(c.location)+" · "+c.years+' years experience</p></div><button class="closebtn" id="mClose" aria-label="Close">✕</button></div>'
+ +'<div style="margin-top:1.2rem;display:flex;gap:1rem;align-items:center;background:var(--surface-alt);border-radius:1rem;padding:1rem">'+scoreDial(c.totalScore,c.status)+'<div><span class="pill '+c.status+'">'+statusLabel(c.status)+"</span>"+(moduleList(c.modules).length?'<ul class="tags">'+moduleList(c.modules).map(function(m){return '<li class="tag" style="background:var(--surface)">'+esc(m)+"</li>";}).join("")+"</ul>":"")+"</div></div>"
+ +scoreBar("Hands-on configuration",c.scoreConfig,jd.rubricConfig)+scoreBar("Modules (CTMS, eTMF, SSU)",c.scoreModules,jd.rubricModules)+scoreBar("Experience",c.scoreExperience,jd.rubricExperience)+scoreBar("Technical & compliance",c.scoreTechnical,jd.rubricTechnical)+scoreBar("Location",c.scoreLocation,jd.rubricLocation)
+ +(c.evidence?'<div style="margin-top:1.2rem"><h3 style="font-size:.95rem;margin:0">What supports this score</h3><p style="font-size:.9rem;line-height:1.6;color:var(--dim)">'+esc(c.evidence)+"</p></div>":"")
+ +(c.flags?'<div class="flags"><strong>Worth a second look</strong><br>'+esc(c.flags)+"</div>":"")
+ +(c.profileText?'<div style="margin-top:1.2rem"><h3 style="font-size:.95rem;margin:0">Profile notes</h3><p style="font-size:.9rem;line-height:1.6;white-space:pre-wrap">'+esc(c.profileText)+"</p></div>":"")
+ +(c.linkedinUrl?'<a class="btn" style="margin-top:1.2rem" href="'+esc(c.linkedinUrl)+'" target="_blank" rel="noreferrer">Open LinkedIn profile ↗</a>':"")
+ +"</div></div>";
+ document.getElementById("mClose").onclick=closeModal;
+}
+function field(id,label,value,extra){return '<div><label class="label" for="'+id+'">'+label+'</label><input id="'+id+'" class="input" value="'+esc(value)+'" '+(extra||"")+"></div>";}
+function showJdForm(jd){
+ var f=jd||{title:"",location:"",expMin:3,expMax:6,description:"",mustHave:"",rubricConfig:40,rubricModules:25,rubricExperience:15,rubricTechnical:10,rubricLocation:10};
+ document.getElementById("modalRoot").innerHTML='<div class="overlay" role="dialog" aria-modal="true"><div class="sheet"><div style="display:flex;justify-content:space-between"><h2 class="serif">'+(jd?"Edit role":"New role")+'</h2><button class="closebtn" id="mClose" aria-label="Close">✕</button></div><div class="formgrid">'
+ +field("jdTitle","Role title *",f.title)
+ +'<div class="grid3">'+field("jdLoc","Location",f.location)+field("jdMin","Min years",f.expMin,'type="number"')+field("jdMax","Max years",f.expMax,'type="number"')+"</div>"
+ +'<div><label class="label" for="jdDesc">Job description</label><textarea id="jdDesc" class="input" rows="5" placeholder="Paste the full job description here">'+esc(f.description)+"</textarea></div>"
+ +'<div><label class="label" for="jdMust">Must-have skills</label><textarea id="jdMust" class="input" rows="2">'+esc(f.mustHave)+"</textarea></div>"
+ +'<fieldset style="border:0;padding:0;margin:0"><legend class="label">Score weighting</legend><div class="grid2">'
+ +field("rbConfig","Configuration",f.rubricConfig,'type="number"')+field("rbModules","Modules",f.rubricModules,'type="number"')+field("rbExp","Experience",f.rubricExperience,'type="number"')+field("rbTech","Technical & compliance",f.rubricTechnical,'type="number"')+field("rbLoc","Location",f.rubricLocation,'type="number"')
+ +'</div><p id="rbTotal" style="font-size:.85rem;color:var(--dim)"></p></fieldset>'
+ +'<p class="err" id="jdErr"></p><div style="display:flex;gap:.5rem"><button class="btn" style="flex:1" id="jdSave">Save role</button><button class="btn ghost" id="jdCancel">Cancel</button></div></div></div></div>';
+ var ids=["rbConfig","rbModules","rbExp","rbTech","rbLoc"];
+ function updTotal(){var t=ids.reduce(function(s,i){return s+(Number(document.getElementById(i).value)||0);},0);document.getElementById("rbTotal").textContent="Total "+t+" of 100"+(t!==100?". Scores will be out of "+t+" until they total 100.":".");}
+ ids.forEach(function(i){document.getElementById(i).addEventListener("input",updTotal);});updTotal();
+ document.getElementById("mClose").onclick=closeModal;document.getElementById("jdCancel").onclick=closeModal;
+ document.getElementById("jdSave").onclick=function(){
+  var title=document.getElementById("jdTitle").value.trim();
+  if(!title){document.getElementById("jdErr").textContent="Please give the role a title.";return;}
+  var data={title:title,location:document.getElementById("jdLoc").value,expMin:Number(document.getElementById("jdMin").value)||0,expMax:Number(document.getElementById("jdMax").value)||99,description:document.getElementById("jdDesc").value,mustHave:document.getElementById("jdMust").value,rubricConfig:Number(document.getElementById("rbConfig").value)||0,rubricModules:Number(document.getElementById("rbModules").value)||0,rubricExperience:Number(document.getElementById("rbExp").value)||0,rubricTechnical:Number(document.getElementById("rbTech").value)||0,rubricLocation:Number(document.getElementById("rbLoc").value)||0};
+  if(jd){Object.assign(jd,data);candidates.filter(function(c){return c.jdId===jd.id;}).forEach(function(c){var keep=c.status;Object.assign(c,scoreCandidate(jd,c));c.status=keep;});}
+  else{var nj=addJd(data);activeJdId=nj.id;}
+  closeModal();render();
+ };
+}
+function showCandForm(cand){
+ var jd=activeJd();if(!jd)return;
+ var f=cand||{name:"",company:"",title:"",location:"",years:0,linkedinUrl:"",profileText:"",modules:""};
+ document.getElementById("modalRoot").innerHTML='<div class="overlay" role="dialog" aria-modal="true"><div class="sheet"><div style="display:flex;justify-content:space-between"><div><h2 class="serif">'+(cand?"Edit candidate":"Add candidate")+'</h2><p class="meta" style="margin:.2rem 0 0">For: '+esc(jd.title)+'</p></div><button class="closebtn" id="mClose" aria-label="Close">✕</button></div><div class="formgrid">'
+ +field("cName","Full name *",f.name)
+ +'<div class="grid2">'+field("cCompany","Current company",f.company)+field("cTitle","Current title",f.title)+field("cLoc","Location",f.location)+field("cYears","Years of experience",f.years,'type="number" step="0.1"')+"</div>"
+ +field("cModules","Modules",f.modules,'placeholder="e.g. CTMS, eTMF, SSU"')
+ +field("cLink","LinkedIn profile link",f.linkedinUrl,'placeholder="https://www.linkedin.com/in/…"')
+ +'<div><label class="label" for="cProfile">Profile summary</label><textarea id="cProfile" class="input" rows="6" placeholder="Paste or type the candidate profile summary — experience, configuration work, modules and tools">'+esc(f.profileText)+"</textarea></div>"
+ +'<p class="err" id="cErr"></p><div style="display:flex;gap:.5rem"><button class="btn" style="flex:1" id="cSave">Save candidate</button><button class="btn ghost" id="cCancel">Cancel</button></div></div></div></div>';
+ document.getElementById("mClose").onclick=closeModal;document.getElementById("cCancel").onclick=closeModal;
+ document.getElementById("cSave").onclick=function(){
+  var name=document.getElementById("cName").value.trim();
+  if(!name){document.getElementById("cErr").textContent="Please enter the candidate's name.";return;}
+  var data={name:name,company:document.getElementById("cCompany").value,title:document.getElementById("cTitle").value,location:document.getElementById("cLoc").value,years:Number(document.getElementById("cYears").value)||0,linkedinUrl:document.getElementById("cLink").value,profileText:document.getElementById("cProfile").value,modules:document.getElementById("cModules").value};
+  if(cand){var keep=cand.status;Object.assign(cand,data,scoreCandidate(jd,data));cand.status=keep;}
+  else addCand(jd,data);
+  closeModal();render();
+ };
+}
+document.getElementById("btnInternal").onclick=function(){view="internal";render();};
+document.getElementById("btnHandover").onclick=function(){view="handover";render();};
+document.getElementById("jdSelect").onchange=function(e){activeJdId=Number(e.target.value);confirmJdDelete=false;render();};
+document.getElementById("newJdBtn").onclick=function(){showJdForm(null);};
+document.getElementById("editJdBtn").onclick=function(){showJdForm(activeJd());};
+document.getElementById("addCandBtn").onclick=function(){if(activeJd())showCandForm(null);};
+document.getElementById("searchInput").oninput=function(e){search=e.target.value;var v=e.target.value;renderRecruiter();var si=document.getElementById("searchInput");si.focus();si.setSelectionRange(v.length,v.length);};
+document.getElementById("templateBtn").onclick=function(){download("candidate-import-template.csv",CSV_TEMPLATE);};
+document.getElementById("importBtn").onclick=function(){document.getElementById("csvFile").click();};
+document.getElementById("csvFile").onchange=function(e){
+ var file=e.target.files&&e.target.files[0];if(!file)return;
+ file.text().then(function(txt){
+  var jd=activeJd();if(!jd)return;
+  var rows=parseCSV(txt);var n=0;
+  rows.forEach(function(r){if(!r.name)return;addCand(jd,{name:r.name,company:r.company||"",title:r.title||"",location:r.location||"",years:parseFloat(r.years||"0")||0,linkedinUrl:r.linkedin_url||r.linkedin||"",profileText:r.profile_text||r.profile||r.notes||"",modules:r.modules||""});n++;});
+  document.getElementById("importMsg").innerHTML='<p class="msg" role="status">Added '+n+" candidate"+(n===1?"":"s")+" to the list.</p>";
+  render();document.getElementById("importMsg").innerHTML='<p class="msg" role="status">Added '+n+" candidate"+(n===1?"":"s")+" to the list.</p>";
+ });
+ e.target.value="";
+};
+document.getElementById("exportBtn").onclick=function(){
+ var jd=activeJd();var all=jdCands();
+ var head=["Rank","Name","Company","Title","Location","Years","Score","Status","Modules","Config","ModulesScore","ExperienceScore","TechnicalScore","LocationScore","Evidence","Red Flags","LinkedIn"];
+ var lines=all.map(function(c,i){return[i+1,c.name,c.company,c.title,c.location,c.years,c.totalScore,c.status,c.modules,c.scoreConfig,c.scoreModules,c.scoreExperience,c.scoreTechnical,c.scoreLocation,c.evidence,c.flags,c.linkedinUrl].map(csvEsc).join(",");});
+ download("shortlist-"+(jd?jd.title:"candidates").replace(/\s+/g,"-").toLowerCase()+".csv",[head.join(",")].concat(lines).join("\n"));
+};
+render();
+</script>
+</body>
+</html>
